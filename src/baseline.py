@@ -10,4 +10,6 @@ weekday_average=train.groupby('Day')['Attendance'].mean()
 print(weekday_average)
 test=test.copy()
 test["Predicted_Attendance"] = test["Day"].map(weekday_average)
-print(test['Predicted_Attendance'])
+mae = np.mean(np.abs(test["Attendance"] - test["Predicted_Attendance"]))
+
+print("Mean Absolute Error (MAE):", round(mae, 2))
