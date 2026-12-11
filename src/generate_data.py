@@ -21,16 +21,20 @@ while current_date<=end_date:
     school_open=not is_weekend and not is_holiday
     rainy_day=random.random() <0.15
     if not school_open:
-        attendance=0
+        attendance = 0
         expected_attendance = 0
+
     else:
-        base_attendance=450
-        expected_attendance = base_attendance
+        base_attendance = 450
+        expected_attendance = 450
+
         if rainy_day:
             base_attendance -= 30
-            expected_attendance = base_attendance
-       
-        attendance = random.randint(base_attendance - 20, base_attendance + 20)
+
+        attendance = random.randint(
+            base_attendance - 20,
+            base_attendance + 20
+    )
     records.append({        "Date": current_date,       
                             "Day": day_name,
                             "Is_Weekend": is_weekend,
@@ -42,5 +46,5 @@ while current_date<=end_date:
                             })
     current_date += timedelta(days=1)
 df=pd.DataFrame(records)
-print(len(df))
+print(df)
 df.to_csv('attendance_data.csv',index=False)
