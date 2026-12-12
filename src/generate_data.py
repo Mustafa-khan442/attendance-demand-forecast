@@ -13,12 +13,16 @@ holidays = [
     datetime(2026, 8, 14),
     datetime(2026, 12, 25)
 ]
+random.seed(42)
 current_date = start_date
 while current_date<=end_date:
     day_name = current_date.strftime("%A")
     is_weekend = day_name in ["Saturday", "Sunday"]
     is_holiday = current_date in holidays
-    school_open=not is_weekend and not is_holiday
+
+    term_flag = current_date.month not in [6, 7, 12]
+
+    school_open = not is_weekend and not is_holiday and term_flag
     rainy_day=random.random() <0.15
     if not school_open:
         attendance = 0
@@ -41,6 +45,7 @@ while current_date<=end_date:
                             "Is_Holiday": is_holiday,
                             "School_Open": school_open,
                             "Rainy_Day": rainy_day,
+                            "Term_Flag": term_flag,
                             "Attendance": attendance,
                             "Expected_Attendance": expected_attendance
                             })
