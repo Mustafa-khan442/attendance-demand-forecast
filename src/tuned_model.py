@@ -30,38 +30,39 @@ best_model = None
 
 for depth in [3, 5, 7]:
 
-    model = Pipeline([
-        ('preprocessor', preprocessor),
-        ('regressor', RandomForestRegressor(
-            n_estimators=100,
-            max_depth=depth,
-            random_state=42
-        ))
+
+    model = RandomForestRegressor(
+        n_estimators=100,
+        max_depth=depth,
+        random_state=42
+    )
+
+    pipeline = Pipeline([
+        ("preprocessor", preprocessor),
+        ("model", model)
     ])
 
     cv_scores = cross_val_score(
-        model,
+        pipeline,
         X_train,
         Y_train,
         cv=tscv,
         scoring="neg_mean_absolute_error"
     )
 
-    cv_mae = -cv_scores.mean()
-
     print("Depth:", depth)
-    print("CV MAE:", round(cv_mae, 2))
+    print("CV MAE for each fold:", -cv_scores)
+    print("Average CV MAE:", -cv_scores.mean())
 
-    if cv_mae < best_score:
-        best_score = cv_mae
+    if -cv_scores.mean() < best_score:
+        best_score = -cv_scores.mean()
         best_depth = depth
-        best_model = model
+        best_model = pipeline
 
 print("Best depth:", best_depth)
 print("Best CV MAE:", round(best_score, 2))
 
-print("CV MAE for each fold:", -cv_scores)
-print("Average CV MAE:", round(-cv_scores.mean(), 2))
+
 print("Training data dates:", train["Date"].min(), "to", train["Date"].max())
 print("Training rows:", len(X_train))
 best_model.fit(X_train, Y_train)
@@ -76,6 +77,8 @@ print("Random Forest MAE:", round(mae, 2))
 print("Actual:", list(Y_test[:10]))
 print("Predicted:", predictions[:10].round(2))
 print("Test rows:", len(Y_test))
+
+
 plt.figure(figsize=(12, 5))
 
 plt.plot(test['Date'], Y_test, label='Actual Attendance')
