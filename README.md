@@ -7,6 +7,11 @@ Schools need to estimate daily student attendance to manage staff, classrooms, r
 This project develops a baseline forecasting system that predicts student attendance using historical attendance records and weekday patterns.
 
 The objective is to evaluate how accurately historical weekday averages can predict future attendance.
+| Model | Test MAE |
+|---|---:|
+| Baseline Model | 14.56 |
+| Tuned Random Forest | 4.60 |
+| Improvement | 9.96 |
 
 ## 2. Dataset Description
 
@@ -97,3 +102,22 @@ This means the predictions differ from actual attendance by an average of approx
 - Include weather and holiday information.
 - Compare model performance using MAE.
 - Improve prediction accuracy.
+## 0. conclusion
+The Tuned Random Forest model outperformed the
+Baseline Model, achieving a test MAE of 4.60
+compared to 14.56 for the baseline model.
+
+This represents an improvement of 9.96 in MAE.
+The tuned model performed better because it learned
+attendance patterns using multiple features,
+including school status, weekdays, and rainy days.
+
+The 5-fold TimeSeriesSplit cross-validation results
+showed variation across folds. The MAE was
+approximately 8.87 in Fold 1, 7.89 in Fold 2,
+1.74 in Fold 3, 2.42 in Fold 4, and 6.98 in Fold 5.
+This indicates that model performance varied across
+different time periods rather than remaining consistent.
+
+The average cross-validation MAE for the selected
+configuration (max_depth=3) was 5.44.
