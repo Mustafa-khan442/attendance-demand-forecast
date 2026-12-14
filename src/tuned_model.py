@@ -6,6 +6,7 @@ from sklearn.preprocessing import OneHotEncoder
 from sklearn.compose import ColumnTransformer
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestRegressor
+import joblib
 df=pd.read_csv('attendance_data.csv')
 df['Date']=pd.to_datetime(df['Date'])
 df=df.sort_values('Date')
@@ -22,30 +23,54 @@ preprocessor = ColumnTransformer(
     ],
     remainder="passthrough"
 )
-model = Pipeline([
-    ('preprocessor', preprocessor),
-    ('regressor', RandomForestRegressor(
-        n_estimators=100,
-        max_depth=5,
-        random_state=42
-    ))
-])
 tscv = TimeSeriesSplit(n_splits=5)
+best_score = float("inf")
+best_depth = None
+best_model = None
 
-cv_scores = cross_val_score(
-    model,
-    X_train,
-    Y_train,
-    cv=tscv,
-    scoring="neg_mean_absolute_error"
-)
+for depth in [3, 5, 7]:
+
+    model = Pipeline([
+        ('preprocessor', preprocessor),
+        ('regressor', RandomForestRegressor(
+            n_estimators=100,
+            max_depth=depth,
+            random_state=42
+        ))
+    ])
+
+    cv_scores = cross_val_score(
+        model,
+        X_train,
+        Y_train,
+        cv=tscv,
+        scoring="neg_mean_absolute_error"
+    )
+
+    cv_mae = -cv_scores.mean()
+
+    print("Depth:", depth)
+    print("CV MAE:", round(cv_mae, 2))
+
+    if cv_mae < best_score:
+        best_score = cv_mae
+        best_depth = depth
+        best_model = model
+
+print("Best depth:", best_depth)
+print("Best CV MAE:", round(best_score, 2))
 
 print("CV MAE for each fold:", -cv_scores)
 print("Average CV MAE:", round(-cv_scores.mean(), 2))
 print("Training data dates:", train["Date"].min(), "to", train["Date"].max())
 print("Training rows:", len(X_train))
-model.fit(X_train,Y_train)
-predictions = model.predict(X_test)
+best_model.fit(X_train, Y_train)
+joblib.dump(best_model, "attendance_model.pkl")
+print("Model saved successfully!")
+
+predictions = best_model.predict(X_test)
+
+
 mae = mean_absolute_error(Y_test, predictions)
 print("Random Forest MAE:", round(mae, 2))
 print("Actual:", list(Y_test[:10]))
