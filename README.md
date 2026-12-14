@@ -4,14 +4,9 @@
 
 Schools need to estimate daily student attendance to manage staff, classrooms, resources, and daily operations efficiently.
 
-This project develops a baseline forecasting system that predicts student attendance using historical attendance records and weekday patterns.
+This project develops an attendance forecasting system that predicts student attendance using historical attendance records and relevant features such as weekdays, school status, and rainy days.
 
-The objective is to evaluate how accurately historical weekday averages can predict future attendance.
-| Model | Test MAE |
-|---|---:|
-| Baseline Model | 14.56 |
-| Tuned Random Forest | 4.60 |
-| Improvement | 9.96 |
+The objective is to evaluate how accurately machine learning models can predict future attendance.
 
 ## 2. Dataset Description
 
@@ -36,11 +31,13 @@ It includes the following columns:
 attendance-demand-forecast/
 │
 ├── attendance_data.csv
+├── attendance_model.pkl
 ├── README.md
 │
 └── src/
     ├── generate_data.py
-    └── baseline.py
+    ├── baseline.py
+    └── tuned_model.py
 ```
 
 ## 4. How to Run the Project
@@ -50,11 +47,14 @@ attendance-demand-forecast/
 - Python 3
 - Pandas
 - NumPy
+- Scikit-learn
+- Matplotlib
+- Joblib
 
 Install dependencies:
 
 ```bash
-pip install pandas numpy
+pip install pandas numpy scikit-learn matplotlib joblib
 ```
 
 ### Generate Dataset
@@ -69,7 +69,13 @@ python src/generate_data.py
 python src/baseline.py
 ```
 
-The script calculates weekday-wise average attendance, predicts attendance for test dates, and evaluates the predictions using Mean Absolute Error (MAE).
+### Run Tuned Model
+
+```bash
+python src/tuned_model.py
+```
+
+The baseline model calculates weekday-wise average attendance, while the tuned Random Forest model uses selected features and hyperparameter tuning to improve predictions.
 
 ## 5. Train/Test Split
 
@@ -90,34 +96,49 @@ For every test date, it predicts attendance using the average attendance of the 
 
 ## 7. Model Evaluation
 
-The model is evaluated using Mean Absolute Error (MAE).
+The models are evaluated using Mean Absolute Error (MAE).
 
 **Baseline MAE: 14.56 students**
 
-This means the predictions differ from actual attendance by an average of approximately 14.56 students per test day.
+**Tuned Random Forest MAE: 4.60 students**
+
+### Model Comparison
+
+| Model | Test MAE |
+|---|---:|
+| Baseline Model | 14.56 |
+| Tuned Random Forest | 4.60 |
+| Improvement | 9.96 |
+
+A lower MAE indicates better prediction performance.
+
+### Hyperparameter Tuning
+
+Three different `max_depth` values were tested using 5-fold TimeSeriesSplit cross-validation.
+
+| Max Depth | Average CV MAE |
+|---|---:|
+| 3 | 5.44 |
+| 5 | 5.58 |
+| 7 | 5.58 |
+
+The best configuration was selected based on the lowest average cross-validation MAE.
 
 ## 8. Future Improvements
 
-- Add machine learning forecasting models.
-- Include weather and holiday information.
-- Compare model performance using MAE.
-- Improve prediction accuracy.
-## 0. conclusion
-The Tuned Random Forest model outperformed the
-Baseline Model, achieving a test MAE of 4.60
-compared to 14.56 for the baseline model.
+- Add more historical attendance data.
+- Include additional weather and holiday information.
+- Explore other machine learning algorithms.
+- Improve prediction accuracy through further experimentation.
 
-This represents an improvement of 9.96 in MAE.
-The tuned model performed better because it learned
-attendance patterns using multiple features,
-including school status, weekdays, and rainy days.
+## 9. Conclusion
 
-The 5-fold TimeSeriesSplit cross-validation results
-showed variation across folds. The MAE was
-approximately 8.87 in Fold 1, 7.89 in Fold 2,
-1.74 in Fold 3, 2.42 in Fold 4, and 6.98 in Fold 5.
-This indicates that model performance varied across
-different time periods rather than remaining consistent.
+The Tuned Random Forest model outperformed the Baseline Model, achieving a test MAE of 4.60 compared to 14.56 for the baseline model. This represents an improvement of 9.96 MAE points.
 
-The average cross-validation MAE for the selected
-configuration (max_depth=3) was 5.44.
+The tuned model performed better because it learned attendance patterns using multiple features, including school status, weekdays, and rainy days.
+
+The 5-fold TimeSeriesSplit cross-validation results showed variation across folds. The MAE was approximately 8.87 in Fold 1, 7.89 in Fold 2, 1.74 in Fold 3, 2.42 in Fold 4, and 6.98 in Fold 5. This indicates that model performance varied across different time periods rather than remaining consistent.
+
+The average cross-validation MAE for the selected configuration was 5.44. The best-performing configuration used `n_estimators=100`, `max_depth=3`, and `random_state=42`.
+
+The trained model was saved using Joblib for future predictions.
