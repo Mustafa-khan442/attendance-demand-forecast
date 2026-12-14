@@ -1,4 +1,6 @@
 import pandas as pd
+import matplotlib.pyplot as plt
+from sklearn.model_selection import TimeSeriesSplit, cross_val_score
 from sklearn.metrics import mean_absolute_error
 from sklearn.preprocessing import OneHotEncoder
 from sklearn.compose import ColumnTransformer
@@ -9,7 +11,7 @@ df['Date']=pd.to_datetime(df['Date'])
 df=df.sort_values('Date')
 train = df[df["Date"] < "2026-10-01"]
 test = df[df["Date"] >= "2026-10-01"]
-feature = ['Term_Flag', 'Day', 'Rainy_Day']
+feature = ['School_Open', 'Day', 'Rainy_Day']
 X_train=train[feature]
 Y_train=train['Attendance']
 X_test=test[feature]
@@ -28,8 +30,37 @@ model = Pipeline([
         random_state=42
     ))
 ])
+tscv = TimeSeriesSplit(n_splits=5)
+
+cv_scores = cross_val_score(
+    model,
+    X_train,
+    Y_train,
+    cv=tscv,
+    scoring="neg_mean_absolute_error"
+)
+
+print("CV MAE for each fold:", -cv_scores)
+print("Average CV MAE:", round(-cv_scores.mean(), 2))
+print("Training data dates:", train["Date"].min(), "to", train["Date"].max())
+print("Training rows:", len(X_train))
 model.fit(X_train,Y_train)
 predictions = model.predict(X_test)
 mae = mean_absolute_error(Y_test, predictions)
 print("Random Forest MAE:", round(mae, 2))
-print(mean_absolute_error)
+print("Actual:", list(Y_test[:10]))
+print("Predicted:", predictions[:10].round(2))
+print("Test rows:", len(Y_test))
+plt.figure(figsize=(12, 5))
+
+plt.plot(test['Date'], Y_test, label='Actual Attendance')
+plt.plot(test['Date'], predictions, label='Predicted Attendance')
+
+plt.xlabel('Date')
+plt.ylabel('Attendance')
+plt.title('Actual vs Predicted Attendance')
+plt.legend()
+plt.xticks(rotation=45)
+plt.tight_layout()
+
+plt.show()
