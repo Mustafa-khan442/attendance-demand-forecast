@@ -93,7 +93,7 @@ The estimated range uses the latest available weekly backtesting MAE as an error
 
 **Live Dashboard:**
 
-https://attendance-demand-forecasting-gfpemwtkyrxsitkkxkahnb.streamlit.app/
+https://attendance-demand-forecast-gfpemwtkyrxsitkkxkahnb.streamlit.app/
 
 ## 7. Model Card
 
