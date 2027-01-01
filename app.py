@@ -84,8 +84,8 @@ model = joblib.load("models/attendance_model.pkl")
 results = pd.read_csv("backtest_results.csv")
 
 # Average Weekly MAE
-average_mae = results["MAE"].mean()
 
+average_mae = results["MAE"].iloc[-1]
 
 # Sidebar
 st.sidebar.title("📊 Attendance AI")
