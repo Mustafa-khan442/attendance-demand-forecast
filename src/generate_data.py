@@ -20,7 +20,7 @@ while current_date<=end_date:
     is_weekend = day_name in ["Saturday", "Sunday"]
     is_holiday = current_date in holidays
 
-    term_flag = current_date.month not in [6, 7, 12]
+    term_flag = current_date.month not in [6, 7]
 
     school_open = not is_weekend and not is_holiday and term_flag
     rainy_day=random.random() <0.15
