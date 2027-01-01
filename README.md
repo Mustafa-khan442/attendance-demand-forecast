@@ -36,6 +36,7 @@ The dataset is stored in `attendance_data.csv` and contains daily attendance rec
 | Is_Holiday | Indicates whether the day is a public holiday |
 | School_Open | Indicates whether the school is open |
 | Rainy_Day | Indicates whether it was a rainy day |
+| Term_Flag | Indicates whether the date falls within an academic term |
 | Attendance | Actual number of students attending |
 | Expected_Attendance | Expected attendance on an open school day |
 
@@ -55,12 +56,10 @@ The prediction model uses the following input features:
 attendance-demand-forecast/
 │
 ├── attendance_data.csv
+├── models/attendance_model.pkl
 ├── backtest_results.csv
 ├── app.py
 ├── README.md
-│
-├── models/
-│   └── attendance_model.pkl
 │
 └── src/
     ├── generate_data.py
@@ -206,17 +205,24 @@ Instead of evaluating the model on only one test period, the backtesting process
 
 ### Backtesting Results
 
-The evaluation includes:
+| Week | MAE |
+|---:|---:|
+| 1 | 6.45 |
+| 2 | 3.29 |
+| 3 | 5.87 |
+| 4 | 8.19 |
+| 5 | 6.52 |
+| 6 | 10.32 |
+| 7 | 7.16 |
+| 8 | 6.73 |
 
-- Weekly MAE
-- Average Weekly MAE
-- Best Weekly MAE
+**Average Weekly MAE: 6.82 students**
+
+**Best Weekly MAE: 3.29 students (Week 2)**
 
 The results are saved in:
 
 `backtest_results.csv`
-
-The Streamlit dashboard displays these results through performance metrics, a weekly results table, and an MAE trend chart.
 
 Run backtesting:
 
@@ -256,6 +262,8 @@ The Tuned Random Forest model achieved a test MAE of 4.60 students on the origin
 
 The baseline model achieved a test MAE of 14.56 students.
 
+The separate 8-week backtesting evaluation achieved an average weekly MAE of 6.82 students.
+
 ### Limitations
 
 - The dataset covers only one year.
@@ -275,20 +283,29 @@ An interactive Streamlit web application was developed to make attendance predic
 
 Users can select:
 
+- Forecast date
 - School Open status
-- Day of the week
 - Rainy Day status
 
-The application generates an attendance prediction using the trained Random Forest model.
+The application automatically determines the weekday from the selected date and generates an attendance prediction using the trained Random Forest model.
+
+The dashboard displays:
+
+- Predicted Attendance
+- Estimated Attendance Range
+
+The estimated range is calculated using the average weekly backtesting MAE:
+
+Predicted Attendance ± Average Weekly MAE
+
+This range is an MAE-based estimate and is not a statistical confidence interval.
 
 **Model Performance**
 
 Displays:
 
 - Average Weekly MAE
-- Best Weekly MAE
 - Weekly Backtesting Results
-- Weekly MAE Trend
 
 **About**
 
@@ -349,7 +366,7 @@ The backtesting results will be saved in `backtest_results.csv`.
 
 ### Model File Location
 
-The trained model is loaded from:
+The trained model is loaded from the project root directory:
 
 `models/attendance_model.pkl`
 
@@ -365,7 +382,9 @@ The model uses school status, weekdays, and rainy-day information to estimate da
 
 The project also includes 5-fold TimeSeriesSplit cross-validation and an 8-week backtesting process to evaluate performance across different time periods.
 
-Finally, an interactive Streamlit dashboard was developed to make attendance predictions and model performance analysis accessible through a web interface.
+An interactive Streamlit dashboard was developed to make attendance predictions and model performance analysis accessible through a web interface.
+
+The dashboard also provides an estimated attendance range based on average weekly backtesting MAE.
 
 The trained model is saved using Joblib and can be loaded for future predictions.
 
