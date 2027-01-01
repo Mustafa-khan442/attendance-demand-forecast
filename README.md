@@ -1,18 +1,32 @@
+
 # Attendance Demand Forecasting
 
-## 1. Client Problem
+## 1. Project Overview
+
+Attendance Demand Forecasting is a machine learning project designed to predict daily student attendance using historical attendance records.
 
 Schools need to estimate daily student attendance to manage staff, classrooms, resources, and daily operations efficiently.
 
-This project develops an attendance forecasting system that predicts student attendance using historical attendance records and relevant features such as weekdays, school status, and rainy days.
+This project develops an attendance forecasting system using a Tuned Random Forest Regressor and provides an interactive Streamlit dashboard for making attendance predictions.
 
-The objective is to evaluate how accurately machine learning models can predict future attendance.
+The project evaluates model performance through chronological train/test evaluation, time-series cross-validation, and 8-week backtesting.
 
-## 2. Dataset Description
+## 2. Client Problem
+
+Schools need reliable attendance estimates to support:
+
+- Staff planning
+- Classroom allocation
+- Resource management
+- Daily operational decisions
+
+The objective is to develop a machine learning model that predicts student attendance based on historical attendance patterns, weekdays, school status, and rainy days.
+
+## 3. Dataset Description
 
 The dataset is stored in `attendance_data.csv` and contains daily attendance records for 2026.
 
-It includes the following columns:
+### Dataset Columns
 
 | Column | Description |
 |---|---|
@@ -25,59 +39,95 @@ It includes the following columns:
 | Attendance | Actual number of students attending |
 | Expected_Attendance | Expected attendance on an open school day |
 
-## 3. Project Structure
+### Model Features
+
+The prediction model uses the following input features:
+
+- `School_Open`
+- `Day`
+- `Rainy_Day`
+
+**Target Variable:** `Attendance`
+
+## 4. Project Structure
 
 ```text
 attendance-demand-forecast/
 │
 ├── attendance_data.csv
-├── attendance_model.pkl
+├── backtest_results.csv
+├── app.py
 ├── README.md
+│
+├── models/
+│   └── attendance_model.pkl
 │
 └── src/
     ├── generate_data.py
     ├── baseline.py
-    └── tuned_model.py
+    ├── tuned_model.py
+    └── backtest.py
 ```
 
-## 4. How to Run the Project
+## 5. Technologies and Installation
 
-### Requirements
+### Technologies Used
 
-- Python 3
+- Python
 - Pandas
 - NumPy
 - Scikit-learn
 - Matplotlib
 - Joblib
+- Streamlit
+- Git and GitHub
 
-Install dependencies:
+### Requirements
+
+- Python 3
+- Required Python libraries
+
+### Install Dependencies
 
 ```bash
-pip install pandas numpy scikit-learn matplotlib joblib
+pip install pandas numpy scikit-learn matplotlib joblib streamlit
 ```
 
 ### Generate Dataset
 
 ```bash
-python src/generate_data.py
+py src/generate_data.py
 ```
 
-### Run Baseline Model
+This generates the daily attendance dataset for 2026.
+
+## 6. Model Development
+
+### Baseline Model
+
+The baseline model calculates the average attendance for each weekday using the training dataset.
+
+For every test date, it predicts attendance using the average attendance of the corresponding weekday.
+
+Run the baseline model:
 
 ```bash
-python src/baseline.py
+py src/baseline.py
 ```
 
-### Run Tuned Model
+### Tuned Random Forest Model
+
+A Random Forest Regressor was developed and optimized using hyperparameter tuning.
+
+The model uses selected attendance-related features to predict daily student attendance.
+
+Run the tuned model:
 
 ```bash
-python src/tuned_model.py
+py src/tuned_model.py
 ```
 
-The baseline model calculates weekday-wise average attendance, while the tuned Random Forest model uses selected features and hyperparameter tuning to improve predictions.
-
-## 5. Train/Test Split
+### Train/Test Split
 
 The dataset is divided chronologically:
 
@@ -87,30 +137,6 @@ The dataset is divided chronologically:
 A date-based split is used because the project focuses on forecasting future attendance using historical records.
 
 Random splitting could mix future records into the training dataset, resulting in data leakage and an unrealistic evaluation.
-
-## 6. Baseline Model
-
-The baseline model calculates the average attendance for each weekday using the training dataset.
-
-For every test date, it predicts attendance using the average attendance of the corresponding weekday.
-
-## 7. Model Evaluation
-
-The models are evaluated using Mean Absolute Error (MAE).
-
-**Baseline MAE: 14.56 students**
-
-**Tuned Random Forest MAE: 4.60 students**
-
-### Model Comparison
-
-| Model | Test MAE |
-|---|---:|
-| Baseline Model | 14.56 |
-| Tuned Random Forest | 4.60 |
-| Improvement | 9.96 |
-
-A lower MAE indicates better prediction performance.
 
 ### Hyperparameter Tuning
 
@@ -124,21 +150,231 @@ Three different `max_depth` values were tested using 5-fold TimeSeriesSplit cros
 
 The best configuration was selected based on the lowest average cross-validation MAE.
 
-## 8. Future Improvements
+**Selected Configuration:**
+
+- `n_estimators=100`
+- `max_depth=3`
+- `random_state=42`
+
+## 7. Model Evaluation
+
+The models are evaluated using Mean Absolute Error (MAE).
+
+MAE measures the average absolute difference between actual and predicted attendance.
+
+### Model Comparison
+
+| Model | Test MAE |
+|---|---:|
+| Baseline Model | 14.56 |
+| Tuned Random Forest | 4.60 |
+| Improvement | 9.96 |
+
+The Tuned Random Forest model achieved a lower MAE than the baseline model.
+
+A lower MAE indicates better prediction performance.
+
+### Cross-Validation Results
+
+The 5-fold TimeSeriesSplit cross-validation results were:
+
+| Fold | MAE |
+|---|---:|
+| Fold 1 | 8.87 |
+| Fold 2 | 7.89 |
+| Fold 3 | 1.74 |
+| Fold 4 | 2.42 |
+| Fold 5 | 6.98 |
+
+**Average Cross-Validation MAE: 5.44**
+
+These results indicate that model performance varied across different time periods.
+
+## 8. 8-Week Backtesting
+
+An 8-week backtesting process was implemented to evaluate model performance across multiple time periods.
+
+Instead of evaluating the model on only one test period, the backtesting process evaluates weekly prediction errors using Mean Absolute Error.
+
+### Backtesting Method
+
+1. Divide the evaluation period into weekly sections.
+2. Train the model using records available before each evaluation week.
+3. Generate attendance predictions for the evaluation week.
+4. Calculate weekly Mean Absolute Error.
+5. Repeat the process across eight weeks.
+
+### Backtesting Results
+
+The evaluation includes:
+
+- Weekly MAE
+- Average Weekly MAE
+- Best Weekly MAE
+
+The results are saved in:
+
+`backtest_results.csv`
+
+The Streamlit dashboard displays these results through performance metrics, a weekly results table, and an MAE trend chart.
+
+Run backtesting:
+
+```bash
+py src/backtest.py
+```
+
+## 9. Model Card and Limitations
+
+### Model Information
+
+| Item | Description |
+|---|---|
+| Model Name | Attendance Demand Forecasting Model |
+| Model Type | Random Forest Regressor |
+| Prediction Task | Daily student attendance forecasting |
+| Target Variable | Attendance |
+| Input Features | School_Open, Day, Rainy_Day |
+| Dataset | Daily attendance records for 2026 |
+| Model File | `models/attendance_model.pkl` |
+| Model Serialization | Joblib |
+
+### Intended Use
+
+The model is designed to estimate daily student attendance and support school resource planning.
+
+Potential applications include:
+
+- Staff planning
+- Classroom management
+- Daily resource allocation
+- Attendance estimation
+
+### Model Performance
+
+The Tuned Random Forest model achieved a test MAE of 4.60 students on the original chronological test split.
+
+The baseline model achieved a test MAE of 14.56 students.
+
+### Limitations
+
+- The dataset covers only one year.
+- Predictions depend on the quality of historical attendance data.
+- Unexpected events may affect actual attendance.
+- Weather information is represented only by a rainy-day indicator.
+- The model may perform differently when applied to other schools.
+- Predictions are estimates and are not guaranteed attendance figures.
+
+## 10. Streamlit Dashboard
+
+An interactive Streamlit web application was developed to make attendance predictions accessible through a user-friendly interface.
+
+### Dashboard Pages
+
+**Dashboard**
+
+Users can select:
+
+- School Open status
+- Day of the week
+- Rainy Day status
+
+The application generates an attendance prediction using the trained Random Forest model.
+
+**Model Performance**
+
+Displays:
+
+- Average Weekly MAE
+- Best Weekly MAE
+- Weekly Backtesting Results
+- Weekly MAE Trend
+
+**About**
+
+Provides an overview of the project, its objectives, and technologies used.
+
+### Run Streamlit Application
+
+```bash
+py -m streamlit run app.py
+```
+
+The dashboard will open in the browser.
+
+## 11. Handover Instructions
+
+Follow these steps to run the project on another computer.
+
+### Step 1: Clone the Repository
+
+```bash
+git clone https://github.com/Mustafa-khan442/attendance-demand-forecast.git
+```
+
+### Step 2: Open the Project Directory
+
+```bash
+cd attendance-demand-forecast
+```
+
+### Step 3: Install Dependencies
+
+```bash
+pip install pandas numpy scikit-learn matplotlib joblib streamlit
+```
+
+### Step 4: Verify Required Files
+
+Ensure the following files are available:
+
+- `attendance_data.csv`
+- `models/attendance_model.pkl`
+- `app.py`
+- `backtest_results.csv`
+
+### Step 5: Launch Dashboard
+
+```bash
+py -m streamlit run app.py
+```
+
+### Step 6: Run Backtesting
+
+```bash
+py src/backtest.py
+```
+
+The backtesting results will be saved in `backtest_results.csv`.
+
+### Model File Location
+
+The trained model is loaded from:
+
+`models/attendance_model.pkl`
+
+## 12. Conclusion and Future Improvements
+
+### Conclusion
+
+The Tuned Random Forest model outperformed the Baseline Model, achieving a test MAE of 4.60 compared to 14.56 for the baseline model.
+
+This represents an improvement of 9.96 MAE points.
+
+The model uses school status, weekdays, and rainy-day information to estimate daily student attendance.
+
+The project also includes 5-fold TimeSeriesSplit cross-validation and an 8-week backtesting process to evaluate performance across different time periods.
+
+Finally, an interactive Streamlit dashboard was developed to make attendance predictions and model performance analysis accessible through a web interface.
+
+The trained model is saved using Joblib and can be loaded for future predictions.
+
+### Future Improvements
 
 - Add more historical attendance data.
-- Include additional weather and holiday information.
+- Include additional weather information.
+- Integrate more detailed holiday calendars.
 - Explore other machine learning algorithms.
 - Improve prediction accuracy through further experimentation.
-
-## 9. Conclusion
-
-The Tuned Random Forest model outperformed the Baseline Model, achieving a test MAE of 4.60 compared to 14.56 for the baseline model. This represents an improvement of 9.96 MAE points.
-
-The tuned model performed better because it learned attendance patterns using multiple features, including school status, weekdays, and rainy days.
-
-The 5-fold TimeSeriesSplit cross-validation results showed variation across folds. The MAE was approximately 8.87 in Fold 1, 7.89 in Fold 2, 1.74 in Fold 3, 2.42 in Fold 4, and 6.98 in Fold 5. This indicates that model performance varied across different time periods rather than remaining consistent.
-
-The average cross-validation MAE for the selected configuration was 5.44. The best-performing configuration used `n_estimators=100`, `max_depth=3`, and `random_state=42`.
-
-The trained model was saved using Joblib for future predictions.
+- Evaluate performance using data from additional academic years.
+- Deploy the dashboard online using Streamlit Community Cloud.
