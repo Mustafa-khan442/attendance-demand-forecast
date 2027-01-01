@@ -78,14 +78,14 @@ hr {
 </style>
 """, unsafe_allow_html=True)
 
-# Load Model
+
+# Load Model and Backtest Results
 model = joblib.load("models/attendance_model.pkl")
 results = pd.read_csv("backtest_results.csv")
 
-st.write("Backtest CSV Columns:")
-st.write(results.columns.tolist())
+# Average Weekly MAE
+average_mae = results["MAE"].mean()
 
-st.write(results.head())
 
 # Sidebar
 st.sidebar.title("📊 Attendance AI")
@@ -101,6 +101,7 @@ page = st.sidebar.radio(
 st.sidebar.divider()
 st.sidebar.caption("Powered by Machine Learning")
 
+
 # Dashboard
 if page == "Dashboard":
 
@@ -109,45 +110,41 @@ if page == "Dashboard":
 
     st.divider()
 
-    st.subheader("🎯 Attendance Prediction")
+    selected_date = st.date_input("Select Forecast Date")
 
-    col1, col2, col3 = st.columns(3)
+    col1, col2 = st.columns(2)
 
     with col1:
         school_open = st.selectbox(
             "School Status",
             ["Yes", "No"]
         )
+        school_open = school_open == "Yes"
 
     with col2:
-        day = st.selectbox(
-            "Day of Week",
-            [
-                "Monday", "Tuesday", "Wednesday",
-                "Thursday", "Friday", "Saturday", "Sunday"
-            ]
-        )
-
-    with col3:
         rainy_day = st.selectbox(
             "Weather Condition",
             ["Yes", "No"]
         )
+        rainy_day = rainy_day == "Yes"
+
+    day = selected_date.strftime("%A")
 
     st.write("")
+    st.caption(f"Selected day: {day}")
 
-    if st.button("🚀 Predict Attendance"):
-
-        school_value = school_open == "Yes"
-        rainy_value = rainy_day == "Yes"
+    if st.button("Predict Attendance"):
 
         input_data = pd.DataFrame({
-            "School_Open": [school_value],
+            "School_Open": [school_open],
             "Day": [day],
-            "Rainy_Day": [rainy_value]
+            "Rainy_Day": [rainy_day]
         })
 
-        prediction = model.predict(input_data)
+        prediction = model.predict(input_data)[0]
+
+        lower_range = max(0, prediction - average_mae)
+        upper_range = prediction + average_mae
 
         st.divider()
 
@@ -158,16 +155,23 @@ if page == "Dashboard":
         with result_col1:
             st.metric(
                 "Predicted Attendance",
-                f"{prediction[0]:.0f} Students"
+                f"{prediction:.0f} Students"
             )
 
         with result_col2:
             st.metric(
-                "School Status",
-                "Open" if school_value else "Closed"
+                "Estimated Range",
+                f"{lower_range:.0f} – {upper_range:.0f}"
             )
 
         st.success("Attendance prediction generated successfully!")
+
+        st.caption(
+            f"Estimated range is based on average weekly backtest "
+            f"MAE of ±{average_mae:.2f} students. "
+            "This is an estimate, not a statistical confidence interval."
+        )
+
 
 # Model Performance
 elif page == "Model Performance":
@@ -177,17 +181,27 @@ elif page == "Model Performance":
 
     st.divider()
 
-    st.info(
-        "Weekly MAE, backtesting results and prediction charts "
-        "will be displayed here."
+    st.metric(
+        "Average Weekly Backtest MAE",
+        f"{average_mae:.2f}"
     )
+
+    st.subheader("Weekly Backtesting Results")
+
+    st.dataframe(
+        results,
+        use_container_width=True
+    )
+
 
 # About
 elif page == "About":
 
     st.title("About Attendance Analytics")
 
-    st.caption("An intelligent student attendance forecasting project.")
+    st.caption(
+        "An intelligent student attendance forecasting project."
+    )
 
     st.divider()
 
