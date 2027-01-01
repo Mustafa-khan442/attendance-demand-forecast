@@ -85,7 +85,7 @@ results = pd.read_csv("backtest_results.csv")
 
 # Average Weekly MAE
 
-average_mae = results["MAE"].iloc[-1]
+latest_week_mae = results["MAE"].iloc[-1]
 
 # Sidebar
 st.sidebar.title("📊 Attendance AI")
@@ -143,8 +143,8 @@ if page == "Dashboard":
 
         prediction = model.predict(input_data)[0]
 
-        lower_range = max(0, prediction - average_mae)
-        upper_range = prediction + average_mae
+        lower_range = max(0, prediction - latest_week_mae)
+        upper_range = prediction + latest_week_mae
 
         st.divider()
 
@@ -168,7 +168,7 @@ if page == "Dashboard":
 
         st.caption(
             f"Estimated range is based on average weekly backtest "
-            f"MAE of ±{average_mae:.2f} students. "
+            f"MAE of ±{latest_week_mae:.2f} students. "
             "This is an estimate, not a statistical confidence interval."
         )
 
@@ -183,7 +183,7 @@ elif page == "Model Performance":
 
     st.metric(
         "Average Weekly Backtest MAE",
-        f"{average_mae:.2f}"
+        f"{latest_week_mae:.2f}"
     )
 
     st.subheader("Weekly Backtesting Results")
